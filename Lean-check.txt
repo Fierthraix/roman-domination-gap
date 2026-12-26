@@ -1,0 +1,131 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+SHA-256 of the checked source
+d2205fffee08d92edd129b2a973b6ed47bbebbb81f3a352880eab377f4af3bfc  Roman.lean
+Mathlib revision
+f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+def Roman.IsRoman.{u_1} : {V : Type u_1} → SimpleGraph V → (V → Fin 3) → Prop :=
+fun {V} G f => ∀ (z : V), f z = 0 → ∃ a, G.Adj z a ∧ f a = 2
+def Roman.romanNumber.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → ℕ :=
+fun {V} [Fintype V] G => Nat.find ⋯
+def Roman.deg.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → V → ℕ :=
+fun {V} [Fintype V] G x => G.degree x
+def Roman.delta.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → SimpleGraph V :=
+fun {V} [Fintype V] G =>
+  { Adj := fun x y => x ≠ y ∧ (Roman.deg G x = Roman.deg G y ∧ ¬G.Adj x y ∨ Roman.deg G x ≠ Roman.deg G y ∧ G.Adj x y),
+    symm := ⋯, loopless := ⋯ }
+def Roman.degrees.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → Finset ℕ :=
+fun {V} [Fintype V] G => image (Roman.deg G) univ
+def Roman.block.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → ℕ → Finset V :=
+fun {V} [Fintype V] G d => {x | Roman.deg G x = d}
+def Roman.countSize.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → ℕ → ℕ :=
+fun {V} [Fintype V] G m => #({d ∈ Roman.degrees G | #(Roman.block G d) = m})
+def Roman.nbr.{u_1} : {V : Type u_1} → SimpleGraph V → Finset V → V → Finset V :=
+fun {V} G S x => filter (G.Adj x) S
+def Roman.Shape.{u_1} : {V : Type u_1} → SimpleGraph V → SimpleGraph V → Finset V → Prop :=
+fun {V} G H S =>
+  #S ≤ 2 ∨
+    (∀ x ∈ S, #(Roman.nbr G S x) = 1) ∨ (∀ x ∈ S, #(Roman.nbr H S x) = 1) ∨ #S = 5 ∧ ∀ x ∈ S, #(Roman.nbr G S x) = 2
+def Roman.separated.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → Prop :=
+fun {V} [Fintype V] G => ∀ ⦃x y : V⦄, G.Adj x y → Roman.deg G x = Roman.deg G y
+def Roman.structural.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → Prop :=
+fun {V} [Fintype V] G => Roman.separated G ∧ ∀ i ∈ Roman.degrees G, Roman.Shape G (Roman.delta G) (Roman.block G i)
+def Roman.Linked.{u_1} : {V : Type u_1} → SimpleGraph V → SimpleGraph V → (ℕ → Finset V) → Finset ℕ → Prop :=
+fun {V} G H B J => ∃ i j, i ≠ j ∧ J = {i, j} ∧ 2 ≤ #(B i) ∧ ∃ x ∈ B i, ∃ y ∈ B j, G.Adj x y ∧ H.Adj x y
+Roman.chen_equality.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) :
+  Roman.romanNumber G + Roman.romanNumber (Roman.delta G) =
+      Fintype.card V + 3 * #(Roman.degrees G) - 2 * Roman.countSize G 1 - Roman.countSize G 2 ↔
+    Roman.structural G
+Roman.chen_bound.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) :
+  Roman.romanNumber G + Roman.romanNumber (Roman.delta G) ≤ Roman.limit G
+Roman.chen_matching.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (M : Finset (Finset ℕ))
+  (links : ∀ p ∈ M, Roman.Linked G (Roman.delta G) (Roman.block G) p) (inside : ∀ p ∈ M, p ⊆ Roman.degrees G)
+  (free : ∀ p ∈ M, ∀ q ∈ M, p ≠ q → Disjoint p q) :
+  Roman.romanNumber G + Roman.romanNumber (Roman.delta G) + #M ≤ Roman.limit G
+'Roman.gamma_eq_romanNumber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.Opp.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.mustSeparate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.chen_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.chen_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.chen_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Roman.Thin.{u_1} : {V : Type u_1} → SimpleGraph V → Finset V → Prop :=
+fun {V} G S => ∀ x ∈ S, #(Roman.nbr G S x) ≤ 1
+def Roman.Quiet.{u_1} : {V : Type u_1} → SimpleGraph V → (ℕ → Finset V) → Finset ℕ → Prop :=
+fun {V} G B I => ∀ i ∈ I, ∀ j ∈ I, i ≠ j → 2 ≤ #(B i) → ∀ x ∈ B i, ∀ y ∈ B j, ¬G.Adj x y
+def Roman.singles.{u_1} : {V : Type u_1} → (ℕ → Finset V) → Finset ℕ → Finset V :=
+fun {V} B I => {i ∈ I | #(B i) ≤ 1}.biUnion B
+def Roman.score.{u_1} : {V : Type u_1} → SimpleGraph V → SimpleGraph V → Finset V → ℕ :=
+fun {V} G H S => Roman.gamma G S + Roman.gamma H S
+def Roman.budget.{u_1} : {V : Type u_1} → (ℕ → Finset V) → Finset ℕ → ℕ :=
+fun {V} B I => ∑ i ∈ I, Roman.cap (B i)
+def Roman.Opp.{u_1} : {V : Type u_1} → SimpleGraph V → SimpleGraph V → Finset V → Prop :=
+fun {V} G H S => ∀ ⦃x y : V⦄, x ∈ S → y ∈ S → x ≠ y → (G.Adj x y ↔ ¬H.Adj x y)
+def Roman.cap.{u_1} : {V : Type u_1} → Finset V → ℕ :=
+fun {V} S => #S + min 3 #S
+Roman.chen_gap.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (hn : ¬Roman.separated G) :
+  Roman.romanNumber G + Roman.romanNumber (Roman.delta G) + 2 ≤ Roman.limit G
+Roman.partition_equality.{u_1} {V : Type u_1} {G H : SimpleGraph V} {B : ℕ → Finset V} (I : Finset ℕ)
+  (h : ∀ (i : ℕ), Roman.Opp G H (B i)) (disj : ∀ (i j : ℕ), i ≠ j → Disjoint (B i) (B j))
+  (cross : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → ∀ x ∈ B i, ∀ y ∈ B j, G.Adj x y ↔ H.Adj x y) :
+  Roman.score G H (I.biUnion B) = Roman.budget B I ↔
+    (∀ i ∈ I, Roman.Shape G H (B i)) ∧ Roman.Quiet G B I ∧ Roman.Thin G (Roman.singles B I)
+Roman.twoLoss.{u_1} {V : Type u_1} {G H : SimpleGraph V} {S T : Finset V} {x y : V} (h : Roman.Opp G H S)
+  (k : Roman.Opp G H T) (hx : x ∈ S) (hy : y ∈ T) (hs : 3 ≤ #S) (eg : G.Adj x y) (eh : H.Adj x y) :
+  Roman.score G H (S ∪ T) + 2 ≤ Roman.cap S + Roman.cap T
+Roman.pivotBlockBound.{u_1} {V : Type u_1} {G H : SimpleGraph V} {S : Finset V} {x : V} {B : ℕ → Finset V}
+  (h : ∀ (i : ℕ), Roman.Opp G H (B i)) (hs : Roman.Opp G H S) (hx : x ∈ S) (I : Finset ℕ) :
+  Roman.score G H (S ∪ I.biUnion B) ≤ #S + 3 + Roman.budget (fun i => {y ∈ B i | ¬(G.Adj x y ∧ H.Adj x y)}) I
+'Roman.chen_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.partition_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.twoLoss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.pivotBlockBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Roman.limit.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → ℕ :=
+fun {V} [Fintype V] G => Fintype.card V + 3 * #(Roman.degrees G) - 2 * Roman.countSize G 1 - Roman.countSize G 2
+def Roman.Packs.{u_1} : {V : Type u_1} → SimpleGraph V → Finset V → ℕ → Prop :=
+fun {V} G S m =>
+  ∃ D ⊆ S, #D = m ∧ ∀ x ∈ D, ∀ y ∈ D, x ≠ y → Disjoint (insert x (Roman.nbr G S x)) (insert y (Roman.nbr G S y))
+def Roman.Special.{u_1} : {V : Type u_1} → SimpleGraph V → Finset V → Prop :=
+fun {V} G S =>
+  (∀ x ∈ S, #(Roman.nbr G S x) = 0) ∨
+    5 ≤ #S ∧ (∀ x ∈ S, #(Roman.nbr G S x) = 2) ∧ Roman.Packs G S 2 ∧ ¬Roman.Packs G S 3
+def Roman.Exceptional.{u_1} : {V : Type u_1} → SimpleGraph V → SimpleGraph V → Finset V → Prop :=
+fun {V} G H S => 3 ≤ #S ∧ (Roman.Special G S ∨ Roman.Special H S)
+def Roman.secondLevel.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → Prop :=
+fun {V} [Fintype V] G =>
+  Roman.separated G ∧
+    ∃ i ∈ Roman.degrees G,
+      Roman.Exceptional G (Roman.delta G) (Roman.block G i) ∧
+        ∀ j ∈ Roman.degrees G, j ≠ i → Roman.Shape G (Roman.delta G) (Roman.block G j)
+Roman.chen_one_below.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) :
+  Roman.romanNumber G + Roman.romanNumber (Roman.delta G) + 1 = Roman.limit G ↔ Roman.secondLevel G
+'Roman.packing_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.smallSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.localNear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.chen_one_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Roman.CrossPair.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → Finset ℕ → Prop :=
+fun {V} [Fintype V] G p => ∃ x y, G.Adj x y ∧ Roman.deg G x ≠ Roman.deg G y ∧ p = {Roman.deg G x, Roman.deg G y}
+def Roman.LargePair.{u_1} : {V : Type u_1} → [Fintype V] → SimpleGraph V → Finset ℕ → Prop :=
+fun {V} [Fintype V] G p => ∃ i ∈ p, 3 ≤ #(Roman.block G i)
+Roman.rankPivot.{u_1} {V : Type u_1} [Fintype V] {G : SimpleGraph V} {x y : V} (e : G.Adj x y)
+  (ne : Roman.deg G x ≠ Roman.deg G y) (hx : #(Roman.block G (Roman.deg G x)) ≤ 2)
+  (hy : #(Roman.block G (Roman.deg G y)) ≤ 2) :
+  Roman.romanNumber G + Roman.romanNumber (Roman.delta G) + Roman.deg G x ≤ Roman.limit G + 1
+Roman.degree_matching.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (M : Finset (Finset ℕ))
+  (edges : ∀ p ∈ M, Roman.CrossPair G p) (free : ∀ p ∈ M, ∀ q ∈ M, p ≠ q → Disjoint p q) :
+  Roman.romanNumber G + Roman.romanNumber (Roman.delta G) + #M ≤ Roman.limit G ∧
+    Roman.romanNumber G + Roman.romanNumber (Roman.delta G) + 2 * #(filter (Roman.LargePair G) M) ≤ Roman.limit G ∧
+      Roman.romanNumber G + Roman.romanNumber (Roman.delta G) + 2 * #(M \ filter (Roman.LargePair G) M) ≤
+        Roman.limit G + 1
+'Roman.rankPivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.degree_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Roman.Valid.{u_1} : {V : Type u_1} → SimpleGraph V → Finset V → Finset V → Finset V → Prop :=
+fun {V} G S D P => D ⊆ P ∧ P ⊆ S ∧ ∀ z ∈ S, z ∉ P → ∃ a ∈ D, G.Adj a z
+def Roman.gamma.{u_1} : {V : Type u_1} → SimpleGraph V → Finset V → ℕ :=
+fun {V} G S => Nat.find ⋯
+Roman.roman_cost_iff.{u_1} {V : Type u_1} [Fintype V] (G : SimpleGraph V) (w : ℕ) :
+  (∃ D P, Roman.Valid G univ D P ∧ #D + #P = w) ↔ ∃ f, Roman.IsRoman G f ∧ ∑ z, ↑(f z) = w
+Roman.packing_iff.{u_1} {V : Type u_1} {G : SimpleGraph V} {S : Finset V} (hd : ∀ x ∈ S, #(Roman.nbr G S x) = 2)
+  (m : ℕ) : Roman.gamma G S + m ≤ #S ↔ Roman.Packs G S m
+'Roman.roman_cost_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.budgetEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Roman.accumulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verified 19 axiom reports. Build and audit passed.

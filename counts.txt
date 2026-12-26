@@ -1,0 +1,11 @@
+n  graphs  equality  deficit_one  min_cross_deficit  partitions_checked  local_only_false_positives  first_false_positive_g6  gamma_pair  bound
+0  1  1  0  -  1  0  -  -  -
+1  1  1  0  -  1  0  -  -  -
+2  2  2  0  -  4  0  -  -  -
+3  4  1  2  2  20  1  BW  2+2  6
+4  11  3  3  2  165  4  CE  3+3  8
+5  34  3  6  2  1768  11  D?o  4+4  10
+6  156  6  11  2  31668  46  E?b?  5+5  12
+7  1044  5  19  2  915588  211  F?AFG  4+4  14
+8  12346  8  32  2  0  1902  G??EFc  4+4  16
+9  274668  6  42  2  0  25289  H??CABr  4+4  17

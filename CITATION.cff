@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Cite this release of the research note and Lean formalization."
+title: "The first gap in Chen’s Roman domination bound"
+authors:
+  - name: "Fierthraix"
+    website: "https://github.com/Fierthraix"
+version: "1.0.0"
+date-released: 2026-12-26
+license: MIT
+repository-code: "https://github.com/Fierthraix/roman-domination-gap"
+url: "https://github.com/Fierthraix/roman-domination-gap/releases/tag/v1.0.0"
+keywords:
+  - graph theory
+  - Roman domination
+  - formal verification
+  - Lean 4

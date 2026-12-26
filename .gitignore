@@ -1,0 +1,7 @@
+.lake/
+*.olean
+*.ilean
+*.olean.*
+.DS_Store
+__pycache__/
+audit-data/
